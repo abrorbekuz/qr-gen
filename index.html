@@ -1,751 +1,288 @@
 <!doctype html>
 <html lang="en">
-    <head>
-        <meta charset="utf-8" />
-        <meta
-            name="viewport"
-            content="width=device-width, initial-scale=1, viewport-fit=cover"
-        />
-        <title>QR Studio: free QR code maker with styles and colors</title>
-        <meta
-            name="description"
-            content="Free QR code maker. Pick a style and color, add a title and download your QR code as a PNG."
-        />
-        <meta name="robots" content="index, follow" />
-        <meta name="theme-color" content="#0d0e0f" />
-        <link rel="canonical" href="https://qr-gen.codx.uz/" />
-        <link rel="icon" type="image/png" href="icon.png" />
-        <link rel="manifest" href="manifest.json" />
-        <link rel="apple-touch-icon" href="icon.png" />
-        <meta property="og:type" content="website" />
-        <meta property="og:title" content="QR Studio" />
-        <meta
-            property="og:description"
-            content="Free QR code maker. Pick a style and color, add a title and download your QR code as a PNG."
-        />
-        <meta property="og:url" content="https://qr-gen.codx.uz/" />
-        <meta property="og:image" content="https://qr-gen.codx.uz/icon.png" />
-        <meta name="twitter:card" content="summary" />
-        <script type="application/ld+json">
-            {
-                "@context": "https://schema.org",
-                "@type": "WebApplication",
-                "name": "QR Studio",
-                "url": "https://qr-gen.codx.uz/",
-                "description": "Free QR code maker. Pick a style and color, add a title and download your QR code as a PNG.",
-                "applicationCategory": "UtilitiesApplication",
-                "operatingSystem": "Any",
-                "offers": {
-                    "@type": "Offer",
-                    "price": "0",
-                    "priceCurrency": "USD"
-                }
-            }
-        </script>
-        <link
-            rel="stylesheet"
-            href="https://pyscript.net/releases/2025.2.1/core.css"
-        />
-        <script
-            type="module"
-            src="https://pyscript.net/releases/2025.2.1/core.js"
-        ></script>
-        <link
-            rel="stylesheet"
-            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Roboto+Condensed:wght@800&display=swap"
-        />
-        <style>
-            .sr {
-                position: absolute;
-                width: 1px;
-                height: 1px;
-                overflow: hidden;
-                clip-path: inset(50%);
-                margin: 0;
-            }
-            * {
-                box-sizing: border-box;
-            }
-            body {
-                margin: 0;
-                height: 100dvh;
-                overflow: hidden;
-                display: grid;
-                grid-template-columns: 360px 1fr;
-                grid-template-rows: 100dvh;
-                background: radial-gradient(#2c2e30, #0d0e0f);
-                color: #fff;
-                font:
-                    15px Inter,
-                    system-ui,
-                    sans-serif;
-            }
-            aside {
-                min-height: 0;
-                overflow: auto;
-                padding: 14px;
-                display: flex;
-                flex-direction: column;
-                gap: 10px;
-            }
-            details {
-                background: #34373a;
-                border: 1px solid #4a4d50;
-                border-radius: 22px;
-                flex: none;
-            }
-            summary {
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                list-style: none;
-                padding: 15px 18px;
-                cursor: pointer;
-                font-weight: 600;
-                letter-spacing: -0.01em;
-            }
-            summary::-webkit-details-marker {
-                display: none;
-            }
-            summary::after {
-                content: "";
-                width: 8px;
-                height: 8px;
-                margin-right: 4px;
-                border: solid #b9bcc0;
-                border-width: 0 2px 2px 0;
-                transform: rotate(45deg);
-                transition: transform 0.2s;
-            }
-            details[open] summary::after {
-                transform: rotate(225deg);
-            }
-            .body {
-                padding: 4px 16px 18px;
-            }
-            .grid {
-                display: grid;
-                grid-template-columns: repeat(6, 1fr);
-                gap: 12px;
-            }
-            .grid button {
-                aspect-ratio: 1;
-                border: 0;
-                padding: 0;
-                cursor: pointer;
-                border-radius: 50%;
-            }
-            #styles {
-                grid-template-columns: repeat(3, 1fr);
-            }
-            #styles button {
-                border-radius: 14px;
-                background: #fff;
-                padding: 8px;
-            }
-            #styles img {
-                width: 100%;
-                display: block;
-            }
-            .grid button[aria-pressed="true"] {
-                box-shadow:
-                    0 0 0 2px #34373a,
-                    0 0 0 4px #fff;
-            }
-            label {
-                display: block;
-                margin-bottom: 14px;
-            }
-            .check {
-                display: flex;
-                align-items: center;
-                gap: 10px;
-            }
-            .check input {
-                width: 18px;
-                height: 18px;
-                margin: 0;
-                padding: 0;
-                accent-color: #4aa8ff;
-            }
-            input::placeholder {
-                color: #b9bcc0;
-            }
-            input {
-                display: block;
-                width: 100%;
-                margin-top: 6px;
-                padding: 12px 14px;
-                border: 0;
-                border-radius: 14px;
-                background: #55585b;
-                color: #fff;
-                font: inherit;
-            }
-            main {
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                justify-content: center;
-                gap: 18px;
-                padding: 20px;
-                min-height: 0;
-                transition: padding 0.25s;
-            }
-            #card {
-                width: min(100%, 400px, 62dvh);
-                background: #fff;
-                border-radius: 40px;
-                padding: 26px 26px 20px;
-                text-align: center;
-            }
-            #out {
-                width: 100%;
-                aspect-ratio: 1;
-                display: block;
-            }
-            #title {
-                font:
-                    800 28px "Roboto Condensed",
-                    system-ui,
-                    sans-serif;
-                color: #000;
-                overflow-wrap: anywhere;
-            }
-            #status {
-                margin: 0;
-                min-height: 1.4em;
-                color: #aaa;
-                text-align: center;
-            }
-            .bar {
-                display: flex;
-                gap: 10px;
-                align-items: center;
-            }
-            .bar button {
-                border: 1px solid #4a4d50;
-                background: #2b2e30;
-                color: #fff;
-                border-radius: 30px;
-                padding: 14px 18px;
-                font: inherit;
-                cursor: pointer;
-            }
-            #qr {
-                position: relative;
-            }
-            #qr.loading img {
-                visibility: hidden;
-            }
-            #qr.loading::after {
-                content: "";
-                position: absolute;
-                inset: 0;
-                margin: auto;
-                width: 48px;
-                height: 48px;
-                border-radius: 50%;
-                border: 5px solid #ddd;
-                border-top-color: #111;
-                animation: spin 0.8s linear infinite;
-            }
-            @keyframes spin {
-                to {
-                    transform: rotate(360deg);
-                }
-            }
-            .caprow {
-                display: flex;
-                align-items: center;
-                gap: 10px;
-                margin: -8px 0 14px;
-            }
-            .caprow input {
-                margin: 0;
-            }
-            #showtext {
-                appearance: none;
-                margin: 0;
-                flex: none;
-                width: 44px;
-                height: 26px;
-                padding: 3px;
-                border-radius: 13px;
-                background: #c9ccd0;
-                cursor: pointer;
-            }
-            #showtext::before {
-                content: "";
-                display: block;
-                width: 20px;
-                height: 20px;
-                border-radius: 50%;
-                background: #fff;
-                transition: transform 0.2s;
-            }
-            #showtext:checked {
-                background: #2a93d8;
-            }
-            #showtext:checked::before {
-                transform: translateX(18px);
-            }
-            #caption:disabled {
-                opacity: 0.5;
-            }
-            #caprow {
-                display: flex;
-                justify-content: center;
-                align-items: center;
-                gap: 10px;
-                min-height: 40px;
-                margin-top: 6px;
-            }
-            #title {
-                min-width: 0;
-            }
-            .credit {
-                margin: 0;
-                color: #9a9da1;
-                font-size: 13px;
-            }
-            .credit a {
-                color: #fff;
-            }
-            body.sheet .credit {
-                display: none;
-            }
-            .i {
-                width: 24px;
-                height: 24px;
-                fill: none;
-                stroke: currentColor;
-                stroke-width: 2;
-                stroke-linecap: round;
-                stroke-linejoin: round;
-                vertical-align: middle;
-            }
-            summary .i {
-                margin-right: 8px;
-            }
-            .bar button {
-                display: inline-grid;
-                place-items: center;
-                min-width: 54px;
-                height: 54px;
-            }
-            .tools {
-                display: none;
-            }
-            :focus-visible {
-                outline: 2px solid #4aa8ff;
-                outline-offset: 2px;
-            }
-            @media (max-width: 760px) {
-                body {
-                    display: block;
-                }
-                aside {
-                    display: contents;
-                }
-                summary {
-                    display: none;
-                }
-                details {
-                    display: none;
-                    position: fixed;
-                    left: 8px;
-                    right: 8px;
-                    bottom: calc(8px + env(safe-area-inset-bottom));
-                    height: 46dvh;
-                    overflow: auto;
-                    z-index: 2;
-                    border-radius: 30px;
-                }
-                details[open] {
-                    display: block;
-                }
-                .body {
-                    padding: 56px 18px 18px;
-                }
-                main {
-                    height: 100dvh;
-                    padding-bottom: calc(16px + env(safe-area-inset-bottom));
-                }
-                body.sheet main {
-                    justify-content: flex-start;
-                    padding-bottom: 50dvh;
-                }
-                body.sheet #card {
-                    width: min(100%, 400px, 36dvh);
-                    padding: 16px 16px 10px;
-                    border-radius: 28px;
-                }
-                body.sheet #title {
-                    font-size: 20px;
-                }
-                body.sheet .bar,
-                body.sheet #status {
-                    display: none;
-                }
-                .tools {
-                    display: contents;
-                }
-                #close {
-                    display: none;
-                    place-items: center;
-                    padding: 0;
-                    position: fixed;
-                    z-index: 3;
-                    right: 20px;
-                    bottom: calc(46dvh - 40px);
-                    border: 0;
-                    border-radius: 50%;
-                    width: 36px;
-                    height: 36px;
-                    background: #55585b;
-                    color: #fff;
-                }
-                body.sheet #close {
-                    display: grid;
-                }
-            }
-            @media (min-width: 761px) {
-                #close {
-                    display: none;
-                }
-            }
-            main {
-                position: relative;
-            }
-            body:not(.sheet) main {
-                padding-bottom: calc(48px + env(safe-area-inset-bottom));
-            }
-            .credit {
-                position: absolute;
-                left: 0;
-                right: 0;
-                bottom: calc(12px + env(safe-area-inset-bottom));
-                text-align: center;
-            }
-        </style>
-    </head>
-    <body data-style="Rounded" data-from="#111111" data-to="#111111">
-        <h1 class="sr">QR Studio: free QR code maker</h1>
-        <p class="sr">
-            Free QR code maker. Pick a style and color, add a title and download
-            your QR code as a PNG.
-        </p>
-        <aside>
-            <details id="p-text">
-                <summary>Text</summary>
-                <div class="body">
-                    <label for="caption">Title under the code</label>
-                    <div class="caprow">
-                        <input
-                            id="caption"
-                            placeholder="yourtext"
-                            maxlength="32"
-                        />
-                    </div>
-                    <label
-                        >Link or text inside the code<input
-                            id="data"
-                            placeholder="https://t.me/yourname"
-                    /></label>
-                </div>
-            </details>
-            <details id="p-color">
-                <summary>Colors</summary>
-                <div class="body"><div class="grid" id="colors"></div></div>
-            </details>
-            <details id="p-style">
-                <summary>Styles</summary>
-                <div class="body"><div class="grid" id="styles"></div></div>
-            </details>
-        </aside>
-        <button id="close" aria-label="Close panel" title="Close panel">
-            <svg class="i" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M6 6l12 12M18 6L6 18" />
-            </svg>
-        </button>
-        <main>
-            <div id="card">
-                <div id="qr" class="loading">
-                    <img id="out" alt="QR code" />
-                </div>
-                <div id="caprow">
-                    <input
-                        type="checkbox"
-                        role="switch"
-                        id="showtext"
-                        aria-label="Show title"
-                        title="Show title"
-                        checked
-                    />
-                    <div id="title">yourtext</div>
-                </div>
-            </div>
-            <p id="status" role="status">This takes a few seconds.</p>
-            <div class="bar">
-                <button id="share" aria-label="Share" title="Share">
-                    <svg class="i" viewBox="0 0 24 24" aria-hidden="true">
-                        <path
-                            d="M14 5l7 6-7 6v-4C8 13 5 15 3 19c0-6 4-10 11-10z"
-                        />
-                    </svg>
-                </button>
-                <span class="tools">
-                    <button
-                        data-panel="p-text"
-                        aria-label="Text and link"
-                        title="Text and link"
-                    >
-                        <svg class="i" viewBox="0 0 24 24" aria-hidden="true">
-                            <path d="M5 7V5h14v2M12 5v14M9 19h6" />
-                        </svg>
-                    </button>
-                    <button
-                        data-panel="p-color"
-                        aria-label="Colors"
-                        title="Colors"
-                    >
-                        <svg class="i" viewBox="0 0 24 24" aria-hidden="true">
-                            <path
-                                d="M14 3l7 7-2 2-1-1-3 3 1 1-2 2-9-9 2-2 1 1 3-3-1-1zM7 14l-4 5a1.5 1.5 0 0 0 2 2l5-4"
-                            />
-                        </svg>
-                    </button>
-                    <button
-                        data-panel="p-style"
-                        aria-label="Styles"
-                        title="Styles"
-                    >
-                        <svg class="i" viewBox="0 0 24 24" aria-hidden="true">
-                            <circle cx="12" cy="12" r="9" />
-                            <path d="M8 14q4 4 8 0M9 9v1M15 9v1" />
-                        </svg>
-                    </button>
-                </span>
-                <button id="save" aria-label="Download" title="Download">
-                    <svg class="i" viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M12 4v11M7 11l5 5 5-5M5 20h14" />
-                    </svg>
-                </button>
-            </div>
-            <p class="credit">
-                Made with ❤️ by
-                <a
-                    href="https://github.com/abrorbekuz"
-                    target="_blank"
-                    rel="noopener"
-                    >abrorbekuz</a
-                >
-            </p>
-        </main>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>QR Studio: free QR code maker with styles and colors</title>
+<meta name="description" content="Free QR code maker. Pick a style and color, add a title and download your QR code as a PNG.">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#0d0e0f">
+<link rel="canonical" href="https://qr-gen.codx.uz/">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="QR Studio">
+<meta property="og:description" content="Free QR code maker. Pick a style and color, add a title and download your QR code as a PNG.">
+<meta property="og:url" content="https://qr-gen.codx.uz/">
+<meta property="og:image" content="https://qr-gen.codx.uz/icon.png">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"QR Studio","url":"https://qr-gen.codx.uz/","description":"Free QR code maker. Pick a style and color, add a title and download your QR code as a PNG.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<link rel="stylesheet" href="https://pyscript.net/releases/2025.2.1/core.css">
+<script type="module" src="https://pyscript.net/releases/2025.2.1/core.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Roboto+Condensed:wght@800&display=swap">
+<style>
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+*{box-sizing:border-box}
+body{margin:0;height:100dvh;overflow:hidden;display:grid;grid-template-columns:360px 1fr;grid-template-rows:100dvh;background:radial-gradient(#2c2e30,#0d0e0f);color:#fff;font:15px Inter,system-ui,sans-serif}
+aside{min-height:0;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+details{background:#34373a;border:1px solid #4a4d50;border-radius:22px;flex:none}
+summary{display:flex;align-items:center;justify-content:space-between;list-style:none;padding:15px 18px;cursor:pointer;font-weight:600;letter-spacing:-.01em}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:8px;height:8px;margin-right:4px;border:solid #b9bcc0;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}
+details[open] summary::after{transform:rotate(225deg)}
+.body{padding:4px 16px 18px}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.grid button{aspect-ratio:1;border:0;padding:0;cursor:pointer;border-radius:50%}
+#styles{grid-template-columns:repeat(3,1fr)}
+#styles button{border-radius:14px;background:#fff;padding:8px}
+#styles img{width:100%;display:block}
+.grid button[aria-pressed=true]{box-shadow:0 0 0 2px #34373a,0 0 0 4px #fff}
+label{display:block;margin-bottom:14px}
+.check{display:flex;align-items:center;gap:10px}
+.check input{width:18px;height:18px;margin:0;padding:0;accent-color:#4aa8ff}
+input::placeholder{color:#b9bcc0}
+input{display:block;width:100%;margin-top:6px;padding:12px 14px;border:0;border-radius:14px;background:#55585b;color:#fff;font:inherit}
+main{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;min-height:0;transition:padding .25s}
+#card{width:min(100%,400px,62dvh);background:#fff;border-radius:40px;padding:26px 26px 20px;text-align:center}
+#out{width:100%;aspect-ratio:1;display:block}
+#title{font:800 28px "Roboto Condensed",system-ui,sans-serif;color:#000;overflow-wrap:anywhere}
+#status{margin:0;min-height:1.4em;color:#aaa;text-align:center}
+.bar{display:flex;gap:10px;align-items:center}
+.bar button{border:1px solid #4a4d50;background:#2b2e30;color:#fff;border-radius:30px;padding:14px 18px;font:inherit;cursor:pointer}
+#qr{position:relative}
+#qr.loading img{visibility:hidden}
+#qr.loading::after{content:"";position:absolute;inset:0;margin:auto;width:48px;height:48px;border-radius:50%;border:5px solid #ddd;border-top-color:#111;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.caprow{display:flex;align-items:center;gap:10px;margin:-8px 0 14px}
+.caprow input{margin:0}
+#showtext{appearance:none;margin:0;flex:none;width:44px;height:26px;padding:3px;border-radius:13px;background:#c9ccd0;cursor:pointer}
+#showtext::before{content:"";display:block;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s}
+#showtext:checked{background:#2a93d8}
+#showtext:checked::before{transform:translateX(18px)}
+#caption:disabled{opacity:.5}
+#caprow{display:flex;justify-content:center;align-items:center;gap:10px;min-height:40px;margin-top:6px}
+#title{min-width:0}
+.credit{margin:0;color:#9a9da1;font-size:13px}
+.credit a{color:#fff}
+body.sheet .credit{display:none}
+.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+summary .i{margin-right:8px}
+.bar button{display:inline-grid;place-items:center;min-width:54px;height:54px}
+.tools{display:none}
+:focus-visible{outline:2px solid #4aa8ff;outline-offset:2px}
+@media(max-width:760px){
+ body{display:block}
+ aside{display:contents}
+ summary{display:none}
+ details{display:none;position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));height:46dvh;overflow:auto;z-index:2;border-radius:30px}
+ details[open]{display:block}
+ .body{padding:56px 18px 18px}
+ main{height:100dvh;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+ body.sheet main{justify-content:flex-start;padding-bottom:50dvh}
+ body.sheet #card{width:min(100%,400px,36dvh);padding:16px 16px 10px;border-radius:28px}
+ body.sheet #title{font-size:20px}
+ body.sheet .bar,body.sheet #status{display:none}
+ .tools{display:contents}
+ #close{display:none;place-items:center;padding:0;position:fixed;z-index:3;right:20px;bottom:calc(46dvh - 40px);border:0;border-radius:50%;width:36px;height:36px;background:#55585b;color:#fff}
+ body.sheet #close{display:grid}
+}
+@media(min-width:761px){#close{display:none}}
+main{position:relative}
+body:not(.sheet) main{padding-bottom:calc(48px + env(safe-area-inset-bottom))}
+.credit{position:absolute;left:0;right:0;bottom:calc(12px + env(safe-area-inset-bottom));text-align:center}
+</style>
+</head>
+<body data-style="Rounded" data-from="#111111" data-to="#111111">
+<h1 class="sr">QR Studio: free QR code maker</h1>
+<p class="sr">Free QR code maker. Pick a style and color, add a title and download your QR code as a PNG.</p>
+<aside>
+ <details id="p-text"><summary>Text</summary><div class="body">
+  <label for="caption">Title under the code</label>
+  <div class="caprow"><input id="caption" placeholder="yourtext" maxlength="32"></div>
+  <label>Link or text inside the code<input id="data" placeholder="https://t.me/yourname"></label>
+ </div></details>
+ <details id="p-color"><summary>Colors</summary><div class="body"><div class="grid" id="colors"></div></div></details>
+ <details id="p-style"><summary>Styles</summary><div class="body"><div class="grid" id="styles"></div></div></details>
+</aside>
+<button id="close" aria-label="Close panel" title="Close panel"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<main>
+ <div id="card"><div id="qr" class="loading"><img id="out" alt="QR code"></div><div id="caprow"><input type="checkbox" role="switch" id="showtext" aria-label="Show title" title="Show title" checked><div id="title">yourtext</div></div></div>
+ <p id="status" role="status">This takes a few seconds.</p>
+ <div class="bar">
+  <button id="share" aria-label="Share" title="Share"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l7 6-7 6v-4C8 13 5 15 3 19c0-6 4-10 11-10z"/></svg></button>
+  <span class="tools">
+   <button data-panel="p-text" aria-label="Text and link" title="Text and link"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7V5h14v2M12 5v14M9 19h6"/></svg></button>
+   <button data-panel="p-color" aria-label="Colors" title="Colors"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3l7 7-2 2-1-1-3 3 1 1-2 2-9-9 2-2 1 1 3-3-1-1zM7 14l-4 5a1.5 1.5 0 0 0 2 2l5-4"/></svg></button>
+   <button data-panel="p-style" aria-label="Styles" title="Styles"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14q4 4 8 0M9 9v1M15 9v1"/></svg></button>
+  </span>
+  <button id="save" aria-label="Download" title="Download"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></button>
+ </div>
+ <p class="credit">Made with ❤️ by <a href="https://github.com/abrorbekuz" target="_blank" rel="noopener">abrorbekuz</a></p>
+</main>
 
-        <script>
-            const $ = (s) => document.querySelector(s),
-                panels = [...document.querySelectorAll("details")];
-            const mobile = matchMedia("(max-width:760px)");
-            const update = () => document.dispatchEvent(new Event("qr"));
-            function openOnly(id) {
-                panels.forEach((p) => (p.open = p.id === id));
-                document.body.classList.toggle("sheet", !!id);
-            }
-            function layout() {
-                document.body.classList.remove("sheet");
-                panels.forEach((p) => (p.open = !mobile.matches));
-            }
-            mobile.addEventListener("change", layout);
-            layout();
-            document
-                .querySelectorAll("[data-panel]")
-                .forEach((b) => (b.onclick = () => openOnly(b.dataset.panel)));
-            $("#close").onclick = () => openOnly();
+<script>
+const $ = s => document.querySelector(s), panels = [...document.querySelectorAll("details")];
+const mobile = matchMedia("(max-width:760px)");
+const update = () => document.dispatchEvent(new Event("qr"));
+function openOnly(id) {
+  panels.forEach(p => p.open = p.id === id);
+  document.body.classList.toggle("sheet", !!id);
+}
+function layout() {
+  document.body.classList.remove("sheet");
+  panels.forEach(p => p.open = !mobile.matches);
+}
+mobile.addEventListener("change", layout);
+layout();
+document.querySelectorAll("[data-panel]").forEach(b => b.onclick = () => openOnly(b.dataset.panel));
+$("#close").onclick = () => openOnly();
 
-            (
-                "111111 434a50 3d505c 45537a 6b7c88 80869a|c25b7c c13c3c d93a48 c95430 dd5a35 b8733f|" +
-                "d07a58 c47f3c bd7a2c c98200 9c7020 927a34|b58a24 6f9440 489a4a 5c9a48 46a862 3f9f74|" +
-                "1a9c9c 2a93d8 4f6cbc 1f7fe0 7468dc 9a62c4|8450a8 a445d8 8a4a92 b05ac0 cf4c84 8c4c54"
-            )
-                .split(/[ |]/)
-                .forEach((hex, i) => {
-                    const b = document.createElement("button");
-                    const from = "#" + hex;
-                    const to =
-                        "#" +
-                        hex
-                            .match(/../g)
-                            .map((x) =>
-                                Math.round(parseInt(x, 16) * 0.7)
-                                    .toString(16)
-                                    .padStart(2, "0"),
-                            )
-                            .join("");
-                    b.style.background = `linear-gradient(135deg,${from},${to})`;
-                    b.setAttribute("aria-label", "Color " + from);
-                    b.setAttribute("aria-pressed", i === 0);
-                    b.onclick = () => {
-                        $("#colors [aria-pressed=true]").setAttribute(
-                            "aria-pressed",
-                            false,
-                        );
-                        b.setAttribute("aria-pressed", true);
-                        Object.assign(document.body.dataset, { from, to });
-                        $("#title").style.color = to;
-                        update();
-                    };
-                    $("#colors").append(b);
-                });
-            $("#caption").oninput = (e) =>
-                ($("#title").textContent = e.target.value || "yourtext");
-            $("#data").onchange = update;
-            $("#showtext").onchange = (e) => {
-                $("#title").hidden = !e.target.checked;
-                $("#caption").disabled = !e.target.checked;
-            };
+("111111 434a50 3d505c 45537a 6b7c88 80869a|c25b7c c13c3c d93a48 c95430 dd5a35 b8733f|"
+ + "d07a58 c47f3c bd7a2c c98200 9c7020 927a34|b58a24 6f9440 489a4a 5c9a48 46a862 3f9f74|"
+ + "1a9c9c 2a93d8 4f6cbc 1f7fe0 7468dc 9a62c4|8450a8 a445d8 8a4a92 b05ac0 cf4c84 8c4c54")
+.split(/[ |]/).forEach((hex, i) => {
+  const b = document.createElement("button");
+  const from = "#" + hex;
+  const to = "#" + hex.match(/../g).map(x => Math.round(parseInt(x, 16) * .7).toString(16).padStart(2, "0")).join("");
+  b.style.background = `linear-gradient(135deg,${from},${to})`;
+  b.setAttribute("aria-label", "Color " + from);
+  b.setAttribute("aria-pressed", i === 0);
+  b.onclick = () => {
+    $("#colors [aria-pressed=true]").setAttribute("aria-pressed", false);
+    b.setAttribute("aria-pressed", true);
+    Object.assign(document.body.dataset, {from, to});
+    $("#title").style.color = to;
+    update();
+  };
+  $("#colors").append(b);
+});
+$("#caption").oninput = e => $("#title").textContent = e.target.value || "yourtext";
+$("#data").onchange = update;
+$("#showtext").onchange = e => {
+  $("#title").hidden = !e.target.checked;
+  $("#caption").disabled = !e.target.checked;
+};
 
-            function cardBlob() {
-                const c = document.createElement("canvas"),
-                    x = c.getContext("2d");
-                c.width = 1000;
-                c.height = $("#title").hidden ? 980 : 1130;
-                x.fillStyle = "#fff";
-                x.fillRect(0, 0, c.width, c.height);
-                x.drawImage($("#out"), 50, 40, 900, 900);
-                x.fillStyle = document.body.dataset.to;
-                x.textAlign = "center";
-                x.font = '800 72px "Roboto Condensed", sans-serif';
-                if (!$("#title").hidden)
-                    x.fillText($("#title").textContent, 500, 1040, 900);
-                return new Promise((done) => c.toBlob(done, "image/png"));
-            }
-            const ready = () => $("#out").getAttribute("src");
-            $("#save").onclick = async () => {
-                if (!ready()) return;
-                const a = document.createElement("a");
-                a.href = URL.createObjectURL(await cardBlob());
-                a.download = "qr.png";
-                a.click();
-            };
-            $("#share").onclick = async () => {
-                if (!ready()) return;
-                const files = [
-                    new File([await cardBlob()], "qr.png", {
-                        type: "image/png",
-                    }),
-                ];
-                if (navigator.canShare?.({ files }))
-                    navigator.share({ files }).catch(() => {});
-                else
-                    $("#status").textContent =
-                        "Sharing isn't available here. Use Download.";
-            };
-        </script>
+function cardBlob() {
+  const c = document.createElement("canvas"), x = c.getContext("2d");
+  c.width = 1000; c.height = $("#title").hidden ? 980 : 1130;
+  x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height);
+  x.drawImage($("#out"), 50, 40, 900, 900);
+  x.fillStyle = document.body.dataset.to; x.textAlign = "center";
+  x.font = '800 72px "Roboto Condensed", sans-serif';
+  if (!$("#title").hidden) x.fillText($("#title").textContent, 500, 1040, 900);
+  return new Promise(done => c.toBlob(done, "image/png"));
+}
+const ready = () => $("#out").getAttribute("src");
+$("#save").onclick = async () => {
+  if (!ready()) return;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(await cardBlob());
+  a.download = "qr.png";
+  a.click();
+};
+$("#share").onclick = async () => {
+  if (!ready()) return;
+  const files = [new File([await cardBlob()], "qr.png", {type: "image/png"})];
+  if (navigator.canShare?.({files})) navigator.share({files}).catch(() => {});
+  else $("#status").textContent = "Sharing isn't available here. Use Download.";
+};
+</script>
 
-        <script type="py" config='{"packages": ["qrcode", "pillow"]}'>
-            import io, base64, qrcode
-            from PIL import Image, ImageOps
-            from pyscript import document
-            from pyscript.ffi import create_proxy
-            from qrcode.image.styledpil import StyledPilImage
-            from qrcode.image.styles.moduledrawers import pil
+<script type="py" config='{"packages": ["qrcode", "pillow"]}'>
+import io, base64, qrcode
+from PIL import Image, ImageOps
+from pyscript import document
+from pyscript.ffi import create_proxy
+from qrcode.image.styledpil import StyledPilImage
+from qrcode.image.styles.moduledrawers import pil
 
-            STYLES = {
-                "Square": pil.SquareModuleDrawer,
-                "Gapped": pil.GappedSquareModuleDrawer,
-                "Circle": pil.CircleModuleDrawer,
-                "Rounded": pil.RoundedModuleDrawer,
-                "Vertical": pil.VerticalBarsDrawer,
-                "Horizontal": pil.HorizontalBarsDrawer,
-            }
+STYLES = {
+    "Square": pil.SquareModuleDrawer,
+    "Gapped": pil.GappedSquareModuleDrawer,
+    "Circle": pil.CircleModuleDrawer,
+    "Rounded": pil.RoundedModuleDrawer,
+    "Vertical": pil.VerticalBarsDrawer,
+    "Horizontal": pil.HorizontalBarsDrawer,
+}
 
-            def rgb(value):
-                return tuple(int(value[i:i + 2], 16) for i in (1, 3, 5))
+def rgb(value):
+    return tuple(int(value[i:i + 2], 16) for i in (1, 3, 5))
 
-            def data_url(data, style, box, start, end):
-                qr = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_H,
-                                   box_size=box, border=2)
-                qr.add_data(data)
-                eye = pil.SquareModuleDrawer if style == "Square" else pil.RoundedModuleDrawer
-                black = qr.make_image(image_factory=StyledPilImage,
-                                      module_drawer=STYLES[style](), eye_drawer=eye())
-                mask = ImageOps.invert(black.get_image().convert("L"))
-                a, b = rgb(start), rgb(end)
-                mid = tuple((i + j) // 2 for i, j in zip(a, b))
-                grad = Image.new("RGB", (2, 2))
-                grad.putdata([a, mid, mid, b])
-                grad = grad.resize(mask.size, Image.BILINEAR)
-                img = Image.composite(grad, Image.new("RGB", mask.size, "white"), mask)
-                buf = io.BytesIO()
-                img.save(buf, format="PNG")
-                return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
+def data_url(data, style, box, start, end):
+    qr = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_H,
+                       box_size=box, border=2)
+    qr.add_data(data)
+    eye = pil.SquareModuleDrawer if style == "Square" else pil.RoundedModuleDrawer
+    black = qr.make_image(image_factory=StyledPilImage,
+                          module_drawer=STYLES[style](), eye_drawer=eye())
+    mask = ImageOps.invert(black.get_image().convert("L"))
+    a, b = rgb(start), rgb(end)
+    mid = tuple((i + j) // 2 for i, j in zip(a, b))
+    grad = Image.new("RGB", (2, 2))
+    grad.putdata([a, mid, mid, b])
+    grad = grad.resize(mask.size, Image.BILINEAR)
+    img = Image.composite(grad, Image.new("RGB", mask.size, "white"), mask)
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+    return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
 
-            def render(event=None):
-                s = document.body.dataset
-                out = document.querySelector("#out")
-                status = document.querySelector("#status")
-                text = document.querySelector("#data").value or "https://t.me/yourname"
-                try:
-                    out.src = data_url(text, s.style, 16, getattr(s, "from"), s.to)
-                    status.textContent = ""
-                except Exception:
-                    out.removeAttribute("src")
-                    status.textContent = "Too long for a QR code. Shorten the text."
+def render(event=None):
+    s = document.body.dataset
+    out = document.querySelector("#out")
+    status = document.querySelector("#status")
+    text = document.querySelector("#data").value or "https://t.me/yourname"
+    try:
+        out.src = data_url(text, s.style, 16, getattr(s, "from"), s.to)
+        status.textContent = ""
+    except Exception:
+        out.removeAttribute("src")
+        status.textContent = "Too long for a QR code. Shorten the text."
 
-            def select(event):
-                document.body.dataset.style = event.currentTarget.dataset.name
-                for b in document.querySelectorAll("#styles button"):
-                    b.setAttribute("aria-pressed", str(b.dataset.name == document.body.dataset.style).lower())
-                render()
+def select(event):
+    document.body.dataset.style = event.currentTarget.dataset.name
+    for b in document.querySelectorAll("#styles button"):
+        b.setAttribute("aria-pressed", str(b.dataset.name == document.body.dataset.style).lower())
+    render()
 
-            for name in STYLES:
-                button = document.createElement("button")
-                button.dataset.name = name
-                button.setAttribute("aria-label", name)
-                button.setAttribute("aria-pressed", str(name == "Rounded").lower())
-                icon = document.createElement("img")
-                icon.alt = ""
-                icon.src = data_url("qr", name, 6, "#111111", "#111111")
-                button.append(icon)
-                button.addEventListener("click", create_proxy(select))
-                document.querySelector("#styles").append(button)
+for name in STYLES:
+    button = document.createElement("button")
+    button.dataset.name = name
+    button.setAttribute("aria-label", name)
+    button.setAttribute("aria-pressed", str(name == "Rounded").lower())
+    icon = document.createElement("img")
+    icon.alt = ""
+    icon.src = data_url("qr", name, 6, "#111111", "#111111")
+    button.append(icon)
+    button.addEventListener("click", create_proxy(select))
+    document.querySelector("#styles").append(button)
 
-            document.addEventListener("qr", create_proxy(render))
-            render()
-            document.querySelector("#qr").classList.remove("loading")
-        </script>
-        <script>
-            if ("serviceWorker" in navigator) {
-                navigator.serviceWorker.register("sw.js");
-                const qr = document.querySelector("#qr");
-                // the first visit loads libraries before the worker is active, so cache them once ready
-                const keep = async () => {
-                    await navigator.serviceWorker.ready;
-                    const cache = await caches.open("qr-studio-v1");
-                    const urls = performance
-                        .getEntriesByType("resource")
-                        .map((r) => r.name)
-                        .filter((u) => u.startsWith("https://"));
-                    const results = await Promise.allSettled(
-                        [...new Set(urls)].map(
-                            async (u) =>
-                                (await cache.match(u, { ignoreVary: true })) ||
-                                cache.add(u),
-                        ),
-                    );
-                    if (results.every((r) => r.status === "fulfilled"))
-                        document.querySelector("#status").textContent =
-                            "Ready to use offline.";
-                };
-                new MutationObserver((_, o) => {
-                    if (!qr.classList.contains("loading")) {
-                        o.disconnect();
-                        keep();
-                    }
-                }).observe(qr, { attributeFilter: ["class"] });
-            }
-        </script>
-    </body>
+document.addEventListener("qr", create_proxy(render))
+render()
+document.querySelector("#qr").classList.remove("loading")
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js")
+    .catch(e => console.warn("Offline mode unavailable:", e.message));
+  const qr = document.querySelector("#qr");
+  // the first visit loads libraries before the worker is active, so cache them once ready
+  const keep = async () => {
+    await navigator.serviceWorker.ready;
+    const cache = await caches.open("qr-studio-v1");
+    const urls = performance.getEntriesByType("resource").map(r => r.name).filter(u => u.startsWith("https://"));
+    const results = await Promise.allSettled([...new Set(urls)].map(async u => (await cache.match(u, {ignoreVary: true})) || cache.add(u)));
+    if (results.every(r => r.status === "fulfilled"))
+      document.querySelector("#status").textContent = "Ready to use offline.";
+  };
+  new MutationObserver((_, o) => {
+    if (!qr.classList.contains("loading")) {
+      o.disconnect();
+      keep().catch(e => console.warn("Offline caching unavailable:", e.message));
+    }
+  }).observe(qr, {attributeFilter: ["class"]});
+}
+</script>
+</body>
 </html>
